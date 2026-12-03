@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Car Info -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm overflow-hidden">
+        {% if car.image %}
+            <img src="{{ car.image.url }}" alt="{{ car }}" class="w-full h-96 object-cover">
+        {% else %}
+            <div class="w-full h-96 bg-gray-200 flex items-center justify-center text-gray-500">No Image Available</div>
+        {% endif %}
+        <div class="p-6">
+            <div class="flex justify-between items-center border-b pb-4">
+                <div>
+                    <h1 class="text-3xl font-bold">{{ car.year }} {{ car.make }} {{ car.model }}</h1>
+                    <p class="text-sm text-gray-500 mt-1">Listed by {{ car.seller.username }} on {{ car.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="text-3xl font-extrabold text-blue-600">${{ car.price|floatformat:0|intcomma }}</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 my-6 text-center">
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <span class="block text-xs text-gray-500">Mileage</span>
+                    <span class="font-semibold">{{ car.mileage|intcomma }} km</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <span class="block text-xs text-gray-500">Transmission</span>
+                    <span class="font-semibold">{{ car.transmission }}</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <span class="block text-xs text-gray-500">Fuel Type</span>
+                    <span class="font-semibold">{{ car.fuel_type }}</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <span class="block text-xs text-gray-500">Color</span>
+                    <span class="font-semibold">{{ car.color }}</span>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold mb-2">Description</h3>
+            <p class="text-gray-700 whitespace-pre-line">{{ car.description }}</p>
+        </div>
+    </div>
+
+    <!-- Contact Seller Form -->
+    <div class="bg-white p-6 rounded-xl shadow-sm h-fit">
+        <h3 class="text-xl font-bold mb-4">Contact Seller</h3>
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            {% for field in form %}
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg">Send Inquiry</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

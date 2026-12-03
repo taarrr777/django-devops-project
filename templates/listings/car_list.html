@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<form method="get" class="bg-white p-6 rounded-xl shadow-sm mb-8 grid grid-cols-1 md:grid-cols-5 gap-4">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Make or model (e.g. BMW, Camry)" class="px-4 py-2 border rounded-lg">
+    
+    <select name="fuel" class="px-4 py-2 border rounded-lg">
+        <option value="">All Fuel Types</option>
+        <option value="Petrol" {% if request.GET.fuel == 'Petrol' %}selected{% endif %}>Petrol</option>
+        <option value="Diesel" {% if request.GET.fuel == 'Diesel' %}selected{% endif %}>Diesel</option>
+        <option value="Hybrid" {% if request.GET.fuel == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+        <option value="Electric" {% if request.GET.fuel == 'Electric' %}selected{% endif %}>Electric</option>
+    </select>
+
+    <select name="transmission" class="px-4 py-2 border rounded-lg">
+        <option value="">Any Transmission</option>
+        <option value="Automatic" {% if request.GET.transmission == 'Automatic' %}selected{% endif %}>Automatic</option>
+        <option value="Manual" {% if request.GET.transmission == 'Manual' %}selected{% endif %}>Manual</option>
+    </select>
+
+    <input type="number" name="max_price" value="{{ request.GET.max_price }}" placeholder="Max Price ($)" class="px-4 py-2 border rounded-lg">
+
+    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg">Search Cars</button>
+</form>
+
+<!-- Listings Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for car in cars %}
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition">
+            {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car }}" class="w-full h-52 object-cover">
+            {% else %}
+                <div class="w-full h-52 bg-gray-200 flex items-center justify-center text-gray-500">No Image</div>
+            {% endif %}
+            <div class="p-5">
+                <div class="flex justify-between items-start">
+                    <h2 class="text-xl font-bold">{{ car.year }} {{ car.make }} {{ car.model }}</h2>
+                    <span class="text-lg font-extrabold text-blue-600">${{ car.price|floatformat:0|intcomma }}</span>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2 text-xs text-gray-600">
+                    <span class="bg-gray-100 px-2.5 py-1 rounded">{{ car.mileage|intcomma }} km</span>
+                    <span class="bg-gray-100 px-2.5 py-1 rounded">{{ car.transmission }}</span>
+                    <span class="bg-gray-100 px-2.5 py-1 rounded">{{ car.fuel_type }}</span>
+                </div>
+                <a href="{% url 'car_detail' car.pk %}" class="mt-5 block text-center bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg font-medium">View Details</a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="col-span-3 text-center text-gray-500 py-12">No cars found matching your criteria.</p>
+    {% endfor %}
+</div>
+{% endblock %}
